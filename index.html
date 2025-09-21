@@ -1,0 +1,237 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clock | Stopwatch | Timer | Alarm</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .active-tab {
+      border-bottom: 3px solid #3b82f6;
+      font-weight: 600;
+      color: #3b82f6;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+  <div class="w-full max-w-md p-6 bg-white rounded-2xl shadow-xl">
+    <!-- Tabs -->
+    <div class="flex justify-around mb-6 border-b flex-wrap">
+      <button id="tab-clock" class="py-2 px-4 active-tab">Clock</button>
+      <button id="tab-stopwatch" class="py-2 px-4">Stopwatch</button>
+      <button id="tab-timer" class="py-2 px-4">Timer</button>
+      <button id="tab-alarm" class="py-2 px-4">Alarm</button>
+    </div>
+
+    <!-- Clock -->
+    <div id="clock-section">
+      <h1 class="text-2xl font-bold text-center mb-4">Clock</h1>
+      <div class="text-center text-4xl font-mono text-green-600" id="clock-display">00:00:00</div>
+    </div>
+
+    <!-- Stopwatch -->
+    <div id="stopwatch-section" class="hidden">
+      <div class="flex justify-between items-center mb-2">
+        <input id="sw-title" value="Stopwatch" class="text-2xl font-bold text-center flex-1 border-b focus:outline-none"/>
+      </div>
+      <div class="text-center text-4xl font-mono text-blue-600 mb-4" id="sw-display">00:00:00</div>
+      <div class="flex justify-center space-x-2 mb-4 flex-wrap">
+        <button id="sw-start" class="bg-green-500 text-white px-4 py-2 rounded">Start</button>
+        <button id="sw-stop" class="bg-red-500 text-white px-4 py-2 rounded hidden">Stop</button>
+        <button id="sw-reset" class="bg-gray-500 text-white px-4 py-2 rounded">Reset</button>
+        <button id="sw-lap" class="bg-yellow-500 text-white px-4 py-2 rounded hidden">Lap</button>
+      </div>
+      <div id="sw-laps" class="hidden">
+        <h3 class="font-semibold mb-2">Laps</h3>
+        <div id="sw-lap-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div id="timer-section" class="hidden">
+      <div class="flex justify-between items-center mb-2">
+        <h1 class="text-2xl font-bold">Timer</h1>
+      </div>
+      <div class="text-center text-4xl font-mono text-purple-600 mb-4" id="timer-display">00:00:00</div>
+      <div class="flex flex-wrap justify-center gap-2 mb-4">
+        <input id="timer-year" type="number" placeholder="Year" class="w-20 px-2 py-1 border rounded">
+        <input id="timer-month" type="number" placeholder="Month" class="w-20 px-2 py-1 border rounded">
+        <input id="timer-day" type="number" placeholder="Day" class="w-20 px-2 py-1 border rounded">
+        <input id="timer-hour" type="number" placeholder="Hr" class="w-20 px-2 py-1 border rounded">
+        <input id="timer-min" type="number" placeholder="Min" class="w-20 px-2 py-1 border rounded">
+        <input id="timer-sec" type="number" placeholder="Sec" class="w-20 px-2 py-1 border rounded">
+      </div>
+      <div class="flex justify-center space-x-3 flex-wrap">
+        <button id="timer-start" class="bg-green-500 text-white px-4 py-2 rounded">Start</button>
+        <button id="timer-stop" class="bg-red-500 text-white px-4 py-2 rounded hidden">Stop</button>
+        <button id="timer-reset" class="bg-gray-500 text-white px-4 py-2 rounded">Reset</button>
+      </div>
+    </div>
+
+    <!-- Alarm -->
+    <div id="alarm-section" class="hidden">
+      <div class="flex justify-between items-center mb-2">
+        <input id="alarm-title" value="Alarm" class="text-2xl font-bold text-center flex-1 border-b focus:outline-none"/>
+      </div>
+      <div class="flex justify-center mb-4 space-x-2">
+        <input id="alarm-time" type="time" class="px-3 py-2 border rounded">
+        <button id="alarm-set" class="bg-green-500 text-white px-4 py-2 rounded">Set</button>
+      </div>
+      <div id="alarm-list" class="space-y-2"></div>
+    </div>
+
+    <p class="text-center text-xs text-gray-400 mt-6">Developed by Fahim Bhuiyan</p>
+  </div>
+
+  <script>
+    // Tab Logic
+    const sections = { clock: 'clock-section', stopwatch: 'stopwatch-section', timer: 'timer-section', alarm: 'alarm-section' };
+    const tabs = { clock: 'tab-clock', stopwatch: 'tab-stopwatch', timer: 'tab-timer', alarm: 'tab-alarm' };
+    function showSection(name) {
+      for (let key in sections) {
+        document.getElementById(sections[key]).classList.toggle('hidden', key !== name);
+        document.getElementById(tabs[key]).classList.toggle('active-tab', key === name);
+      }
+    }
+    for (let key in tabs) document.getElementById(tabs[key]).onclick = () => showSection(key);
+
+    // Clock
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2,'0');
+      const m = String(now.getMinutes()).padStart(2,'0');
+      const s = String(now.getSeconds()).padStart(2,'0');
+      document.getElementById('clock-display').textContent = `${h}:${m}:${s}`;
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    // Stopwatch
+    let swTime = 0, swRAF, swStart;
+    function swFormat(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const years = Math.floor(totalSeconds / (365*24*60*60));
+      const days = Math.floor((totalSeconds % (365*24*60*60)) / (24*60*60));
+      const hours = Math.floor((totalSeconds % (24*60*60)) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      let yearStr = years > 0 ? `${years}y ` : "";
+      let dayStr = days > 0 ? `${days}d ` : "";
+      return `${yearStr}${dayStr}${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+    }
+    function swUpdate(t) {
+      swTime = t - swStart;
+      document.getElementById('sw-display').textContent = swFormat(swTime);
+      swRAF = requestAnimationFrame(swUpdate);
+    }
+    document.getElementById('sw-start').onclick = () => {
+      swStart = performance.now() - swTime;
+      swRAF = requestAnimationFrame(swUpdate);
+      document.getElementById('sw-start').classList.add('hidden');
+      document.getElementById('sw-stop').classList.remove('hidden');
+      document.getElementById('sw-lap').classList.remove('hidden');
+    };
+    document.getElementById('sw-stop').onclick = () => {
+      cancelAnimationFrame(swRAF);
+      document.getElementById('sw-start').classList.remove('hidden');
+      document.getElementById('sw-stop').classList.add('hidden');
+      document.getElementById('sw-lap').classList.add('hidden');
+    };
+    document.getElementById('sw-reset').onclick = () => {
+      swTime = 0; cancelAnimationFrame(swRAF);
+      document.getElementById('sw-display').textContent = swFormat(0);
+      document.getElementById('sw-lap-list').innerHTML = '';
+      document.getElementById('sw-laps').classList.add('hidden');
+    };
+    document.getElementById('sw-lap').onclick = () => {
+      const lapList = document.getElementById('sw-lap-list');
+      const div = document.createElement('div');
+      div.className = "flex justify-between bg-gray-100 p-2 rounded";
+      div.innerHTML = `<span>Lap ${lapList.children.length+1}</span><span>${swFormat(swTime)}</span>`;
+      lapList.appendChild(div);
+      document.getElementById('sw-laps').classList.remove('hidden');
+    };
+
+    // Timer
+    let timerTime = 0, timerInterval;
+    function timerFormat(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const years = Math.floor(totalSeconds / (365*24*60*60));
+      const months = Math.floor((totalSeconds % (365*24*60*60)) / (30*24*60*60));
+      const days = Math.floor((totalSeconds % (30*24*60*60)) / (24*60*60));
+      const hours = Math.floor((totalSeconds % (24*60*60)) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      let yearStr = years > 0 ? `${years}y ` : "";
+      let monthStr = months > 0 ? `${months}m ` : "";
+      let dayStr = days > 0 ? `${days}d ` : "";
+      return `${yearStr}${monthStr}${dayStr}${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+    }
+    function updateTimerDisplay() {
+      document.getElementById('timer-display').textContent = timerFormat(timerTime);
+    }
+    document.getElementById('timer-start').onclick = () => {
+      if (timerTime === 0) {
+        const y = parseInt(document.getElementById('timer-year').value) || 0;
+        const mo = parseInt(document.getElementById('timer-month').value) || 0;
+        const d = parseInt(document.getElementById('timer-day').value) || 0;
+        const h = parseInt(document.getElementById('timer-hour').value) || 0;
+        const min = parseInt(document.getElementById('timer-min').value) || 0;
+        const s = parseInt(document.getElementById('timer-sec').value) || 0;
+        timerTime = (y*365*24*60*60 + mo*30*24*60*60 + d*24*60*60 + h*3600 + min*60 + s) * 1000;
+        updateTimerDisplay();
+      }
+      timerInterval = setInterval(() => {
+        if (timerTime > 0) {
+          timerTime -= 1000;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          alert("⏰ Time's up!");
+        }
+      }, 1000);
+      document.getElementById('timer-start').classList.add('hidden');
+      document.getElementById('timer-stop').classList.remove('hidden');
+    };
+    document.getElementById('timer-stop').onclick = () => {
+      clearInterval(timerInterval);
+      document.getElementById('timer-start').classList.remove('hidden');
+      document.getElementById('timer-stop').classList.add('hidden');
+    };
+    document.getElementById('timer-reset').onclick = () => {
+      clearInterval(timerInterval);
+      timerTime = 0;
+      document.getElementById('timer-display').textContent = "00:00:00";
+      ['timer-year','timer-month','timer-day','timer-hour','timer-min','timer-sec'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('timer-start').classList.remove('hidden');
+      document.getElementById('timer-stop').classList.add('hidden');
+    };
+
+    // Alarm
+    let alarms = [];
+    document.getElementById('alarm-set').onclick = () => {
+      const time = document.getElementById('alarm-time').value;
+      if (time) {
+        alarms.push(time);
+        const div = document.createElement('div');
+        div.className = "flex justify-between items-center bg-gray-100 p-2 rounded";
+        div.innerHTML = `<span>⏰ ${time}</span><button class="text-red-500">Remove</button>`;
+        div.querySelector("button").onclick = () => {
+          div.remove();
+          alarms = alarms.filter(a => a !== time);
+        };
+        document.getElementById('alarm-list').appendChild(div);
+      }
+    };
+    setInterval(() => {
+      const now = new Date();
+      const current = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      if (alarms.includes(current)) alert(`⏰ Alarm for ${current}!`);
+    }, 1000);
+  </script>
+</body>
+</html>
